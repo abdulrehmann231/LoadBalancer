@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.javafxapplication1.MetricsTabController">
+    <Label text="Load balancer and storage metrics" />
+    <HBox spacing="10.0">
+        <Button text="Refresh" onAction="#refreshMetrics" />
+        <Label fx:id="summaryLabel" text="Summary: (loading…)" />
+    </HBox>
+    <TextArea fx:id="metricsArea" editable="false" wrapText="true" prefRowCount="20" VBox.vgrow="ALWAYS" />
+    <padding><Insets bottom="5" left="5" right="5" top="5" /></padding>
+</VBox>
+

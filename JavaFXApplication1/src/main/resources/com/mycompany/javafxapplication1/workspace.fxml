@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.javafxapplication1.WorkspaceController">
+    <HBox alignment="CENTER_LEFT" spacing="20.0" style="-fx-background-color: #e0e0e0;">
+        <padding>
+            <Insets bottom="8.0" left="12.0" right="12.0" top="8.0" />
+        </padding>
+        <children>
+            <Label fx:id="headerUserLabel" text="User: " />
+            <Label fx:id="headerRoleLabel" text="Role: " />
+            <Label fx:id="headerBackendStatusLabel" text="Backend: (not checked)" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="headerCheckBackendBtn" mnemonicParsing="false" onAction="#checkBackendHandler" text="Check backend" />
+            <Button fx:id="headerLogoutBtn" mnemonicParsing="false" onAction="#switchToPrimary" text="Logout" />
+        </children>
+    </HBox>
+
+    <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <tabs>
+            <Tab text="Files">
+                <VBox>
+                    <Label fx:id="filesTabPlaceholder" text="Files tab – loading…" />
+                </VBox>
+            </Tab>
+            <Tab text="Terminal">
+                <VBox>
+                    <Label text="Terminal tab – loading…" />
+                </VBox>
+            </Tab>
+            <Tab text="Logs">
+                <VBox>
+                    <Label text="Logs tab – loading…" />
+                </VBox>
+            </Tab>
+            <Tab text="Metrics">
+                <VBox>
+                    <Label text="Metrics tab – loading…" />
+                </VBox>
+            </Tab>
+            <Tab text="Users">
+                <VBox fx:id="usersTabContent" />
+            </Tab>
+        </tabs>
+    </TabPane>
+</VBox>

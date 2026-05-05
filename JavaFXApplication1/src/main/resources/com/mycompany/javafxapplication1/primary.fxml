@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.javafxapplication1.PrimaryController">
+   <children>
+      <Label text="User Login" />
+
+      <!-- Form fields -->
+      <GridPane alignment="CENTER" hgap="10.0" vgap="10.0">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="80.0" prefWidth="120.0" />
+          <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" prefWidth="220.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+          <RowConstraints minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <Label text="Username" GridPane.rowIndex="0" />
+            <TextField fx:id="userTextField" promptText="Enter username" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+            <Label text="Password" GridPane.rowIndex="1" />
+            <PasswordField fx:id="passPasswordField" promptText="Enter password" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+         </children>
+      </GridPane>
+
+      <!-- Actions -->
+      <HBox alignment="CENTER" spacing="15.0">
+         <children>
+            <Button fx:id="primaryButton" onAction="#switchToSecondary" text="Login" prefWidth="100.0" />
+            <Button fx:id="registerBtn" mnemonicParsing="false" onAction="#registerBtnHandler" text="Register" prefWidth="120.0" />
+         </children>
+      </HBox>
+   </children>
+   <padding>
+      <Insets bottom="20.0" left="30.0" right="30.0" top="20.0" />
+   </padding>
+</VBox>

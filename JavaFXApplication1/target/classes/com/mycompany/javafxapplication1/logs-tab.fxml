@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.javafxapplication1.LogsTabController" spacing="4">
+    <Label text="Log entries (user and system events)" />
+    <Label text="Note: See logs.txt in the app data folder for full persisted logs." wrapText="true" />
+    <TableView fx:id="logsTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="timeCol" text="Time" />
+            <TableColumn fx:id="userCol" text="User" />
+            <TableColumn fx:id="actionCol" text="Action" />
+            <TableColumn fx:id="detailsCol" text="Details" />
+        </columns>
+    </TableView>
+    <padding><Insets bottom="5" left="5" right="5" top="5" /></padding>
+</VBox>

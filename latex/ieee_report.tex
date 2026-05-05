@@ -1,0 +1,115 @@
+%% IEEE-style report for Overleaf
+%% On Overleaf: Menu -> New Project -> Blank Project
+%% Upload this file as main.tex (or replace main.tex contents).
+%% Create a folder "figures" and upload:
+%%   - docs/architecture.png   -> figures/architecture.png
+%%   - docs/class-diagram.png  -> figures/class-diagram.png
+%% Compiler: pdfLaTeX (default)
+
+\documentclass[conference,a4paper]{IEEEtran}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xurl}
+% Allow line breaks in long \url{}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\/\do-\do_\do.}
+\makeatother
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{balance}
+
+% Correct bad hyphenation here
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\begin{document}
+
+% --- Title & author (edit for your name / student ID) ---
+\title{COMP20081: Distributed Cloud Storage Client with Load Balancing and Multi-Node Backend}
+
+\author{
+\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{School of Science and Technology\\
+Nottingham Trent University\\
+Email: your.email@my.ntu.ac.uk}
+}
+
+\maketitle
+
+\begin{abstract}
+This report describes a coursework system that combines a JavaFX desktop client with a containerised backend. The client provides authentication, session persistence in SQLite, and a workspace for distributed file operations, metrics, logging, and user administration. A single HTTP load balancer fronts four independent storage microservices, schedules requests using a configurable policy, and coordinates chunked large-object storage with metadata and access control lists (ACLs) stored in MySQL. The architecture separates local identity and session state from centralised metadata and distributed file payloads, and is deployable via Docker Compose with Remote Desktop access to the graphical client.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Load balancing, distributed storage, JavaFX, Docker, MySQL, SQLite, HTTP API, access control
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{his} project implements a small-scale cloud file platform aligned with COMP20081 requirements: multiple storage nodes, a load-balancing front end, shared metadata in a relational database, and a rich desktop client. Users interact with files and folders through a graphical file browser and an embedded terminal; administrators manage local accounts; and operators can inspect load-balancer metrics and activity logs.
+
+The report summarises the deployment architecture (\ref{sec:arch}), the object-oriented structure of the JavaFX client (\ref{sec:design}), the main functional capabilities (\ref{sec:features}), and concluding remarks (\ref{sec:conclusion}).
+
+\section{System architecture}
+\label{sec:arch}
+
+Figure~\ref{fig:architecture} shows the main runtime components and communication paths. The JavaFX application runs inside a module-provided Linux desktop container, reachable by Remote Desktop (RDP) on host port~3390. The client keeps a local \textbf{SQLite} database for user credentials (hashed) and session fields so that a previous login can be restored on restart. File and folder operations are issued as HTTP requests to the \textbf{load balancer}, configured by an environment variable \texttt{BACKEND\_BASE\_URL}. Each request carries \texttt{X-User} and \texttt{X-Role} headers derived from the active session so the balancer can enforce path-based ACLs.
+
+The load balancer exposes \texttt{/health}, \texttt{/metrics}, \texttt{/files}, \texttt{/folders}, and \texttt{/acls}. It maintains a job queue and applies a configurable scheduling algorithm (e.g., round-robin, first-come-first-served, or shortest-job-next) before forwarding work to one of four \textbf{storage} replicas. \textbf{MySQL} holds central user rows (mirrored from the client for consistency with backend tooling), ACL definitions, chunk placement metadata for large files, persisted metrics snapshots, and audit logs. The client also connects to MySQL via JDBC for user synchronisation and log persistence. Host port~8081 maps to the balancer, and port~3307 to MySQL. An additional \texttt{support-manager} container is reserved as a placeholder for future host-management logic.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.png}
+\caption{System architecture: RDP client, JavaFX application with SQLite, HTTP path through the load balancer to four storage nodes, and MySQL for shared metadata and JDBC usage from the GUI.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Client software design}
+\label{sec:design}
+
+Figure~\ref{fig:class} presents a UML-style class view of the desktop application. Entry is through \texttt{Main} and JavaFX \texttt{App}. \texttt{PrimaryController} and \texttt{RegisterController} interact with \texttt{DB} (SQLite with optional MySQL sync) and \texttt{SessionManager}, which persists the current username and role. After authentication, \texttt{WorkspaceController} loads tab panes from FXML and aggregates a \texttt{BackendClient} instance for health checks in the header.
+
+Each functional tab uses its own controller. \texttt{FilesTabController}, \texttt{TerminalTabController}, and \texttt{MetricsTabController} each hold a \texttt{BackendClient} configured with the same base URL, calling list, read, write, delete, move, copy, ACL, chunk-info, and metrics endpoints as needed. \texttt{LogsTabController} appends in-memory entries and flushes them through \texttt{DB} to MySQL and a local log file. The Users tab embeds \texttt{SecondaryController}, combining \texttt{DB} for account CRUD and promotion with \texttt{BackendClient} for backend health. DTO types such as \texttt{FileEntry}, \texttt{AclEntry}, and \texttt{ChunkInfo} package responses from the REST API.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/class-diagram.png}
+\caption{UML-style class diagram of the JavaFX client: controllers, \texttt{BackendClient}, \texttt{SessionManager}, \texttt{DB}, and data transfer objects.}
+\label{fig:class}
+\end{figure}
+
+\section{Features and behaviour}
+\label{sec:features}
+
+\textbf{Authentication and roles.} Registration and login validate against SQLite; successful login stores role (\texttt{STANDARD} or \texttt{ADMIN}) in \texttt{SessionManager}. Admins create users, promote accounts, and delete users (with safeguards); any user may change their own password while admins may reset others.
+
+\textbf{Distributed files.} The Files tab navigates a virtual namespace backed by the balancer. Uploads can report progress; downloads support multi-select; ACLs can be edited for sharing; chunk metadata can be inspected for distributed objects.
+
+\textbf{Terminal emulation.} A restricted command set (\texttt{whoami}, \texttt{cd}, \texttt{ls}, \texttt{mkdir}, \texttt{tree}, \texttt{ps}, \texttt{nano}, \texttt{mv}, \texttt{cp}) maps to the same HTTP API, keeping a consistent view of storage.
+
+\textbf{Observability.} The Metrics tab formats JSON from \texttt{/metrics}. The Logs tab reloads historical rows from MySQL on startup and records new actions during the session.
+
+\section{Conclusion}
+\label{sec:conclusion}
+The system demonstrates a clean split between presentation (JavaFX), coordination (load balancer with scheduling and ACL-aware proxying), persistence of bytes (four storage nodes), and persistence of metadata (MySQL). Local SQLite reduces latency for login and session restore while MySQL provides a single source of truth for logs and distributed metadata. Future work could replace the placeholder support-manager service with automated health orchestration or elastic scaling policies.
+
+\section*{Acknowledgment}
+The Docker base image and module workflow follow Nottingham Trent University COMP20081 specifications.
+
+\begin{thebibliography}{00}
+\bibitem{ieeetrantemplate}
+M. Shell, ``How to use the IEEEtran \LaTeX\ class,'' IEEE Publication, 2015.
+\bibitem{docker}
+Docker Inc., ``Docker Compose documentation,'' \url{https://docs.docker.com/compose/}, accessed 2026.
+
+% Add your module handbook / coursework brief as a reference:
+% \bibitem{comp20081}
+% NTU, ``COMP20081 coursework specification,'' 2025/26.
+\end{thebibliography}
+
+\balance
+
+\end{document}

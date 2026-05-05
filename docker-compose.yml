@@ -1,0 +1,131 @@
+version: "3.9"
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: comp20081-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: comp20081
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - backend
+
+  loadbalancer:
+    build:
+      context: ./loadbalancer
+      dockerfile: Dockerfile
+    image: comp20081-loadbalancer
+    container_name: comp20081-loadbalancer
+    environment:
+      - PORT=8080
+      - STORAGE_HOSTS=storage1:8080,storage2:8080,storage3:8080,storage4:8080
+      - SCHEDULING_ALGORITHM=round_robin
+      # MySQL for persistent ACLs (path_acls table)
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=comp20081
+      - MYSQL_USER=app
+      - MYSQL_PASSWORD=app
+    ports:
+      - "8081:8080"
+    networks:
+      - backend
+    depends_on:
+      - mysql
+
+  storage1:
+    build:
+      context: ./storage
+      dockerfile: Dockerfile
+    image: comp20081-storage
+    container_name: comp20081-storage1
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+    volumes:
+      - storage1_data:/data
+    networks:
+      - backend
+
+  storage2:
+    image: comp20081-storage
+    container_name: comp20081-storage2
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+    volumes:
+      - storage2_data:/data
+    networks:
+      - backend
+
+  storage3:
+    image: comp20081-storage
+    container_name: comp20081-storage3
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+    volumes:
+      - storage3_data:/data
+    networks:
+      - backend
+
+  storage4:
+    image: comp20081-storage
+    container_name: comp20081-storage4
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+    volumes:
+      - storage4_data:/data
+    networks:
+      - backend
+
+  # GUI + SQLite in one container. Desktop (RDP) starts; you launch the JavaFX app inside it.
+  gui:
+    build:
+      context: .
+      dockerfile: ./gui/Dockerfile
+    image: comp20081-gui
+    container_name: comp20081-gui
+    environment:
+      # Explicit DB path keeps behaviour predictable for markers; it points to
+      # the data directory inside the app under the desktop user's home.
+      - SQLITE_DB_PATH=/home/ntu-user/app/data/comp20081.db
+      - BACKEND_BASE_URL=http://loadbalancer:8080
+    ports:
+      - "3390:3389"   # RDP: connect with Remote Desktop (mstsc) to localhost:3390 to see the desktop
+    volumes:
+      # Mount the SQLite data volume into the app's data directory.
+      - sqlite_data:/home/ntu-user/app/data
+    networks:
+      - backend
+    depends_on:
+      - mysql
+      - loadbalancer
+
+  support-manager:
+    image: pedrombmachado/ntu_lubuntu:comp20081
+    container_name: comp20081-support-manager
+    command: ["sleep", "infinity"]
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  sqlite_data:
+  storage1_data:
+  storage2_data:
+  storage3_data:
+  storage4_data:

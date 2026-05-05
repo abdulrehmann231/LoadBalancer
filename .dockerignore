@@ -1,0 +1,2 @@
+# Maven build output – built inside container
+# JavaFXApplication1/target/  # Commented out - we need to copy the pre-built JAR

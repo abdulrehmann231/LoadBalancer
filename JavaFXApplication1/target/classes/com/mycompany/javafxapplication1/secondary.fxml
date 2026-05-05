@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.javafxapplication1.SecondaryController">
+    <children>
+        <!-- Header -->
+        <Label text="User Dashboard" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+        <!-- Welcome + current user -->
+        <GridPane hgap="10.0" vgap="8.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="80.0" prefWidth="120.0" />
+                <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" prefWidth="220.0" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints minHeight="28.0" prefHeight="28.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="28.0" prefHeight="28.0" vgrow="SOMETIMES" />
+            </rowConstraints>
+            <children>
+                <Label text="Welcome" GridPane.rowIndex="0" />
+                <TextField fx:id="userTextField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Custom data" GridPane.rowIndex="1" />
+                <TextField fx:id="customTextField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            </children>
+        </GridPane>
+
+        <!-- Users table -->
+        <TableView fx:id="dataTableView" prefHeight="220.0" prefWidth="420.0" />
+
+        <!-- Role + backend status -->
+        <HBox alignment="CENTER_LEFT" spacing="20.0">
+            <children>
+                <Label fx:id="roleLabel" text="Role: (unknown)" />
+                <Label fx:id="backendStatusLabel" text="Backend: (not checked)" />
+            </children>
+        </HBox>
+
+        <!-- General actions -->
+        <HBox alignment="CENTER" spacing="15.0">
+            <children>
+                <Button fx:id="backendBtn" mnemonicParsing="false" onAction="#checkBackendHandler" text="Check backend" />
+                <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#RefreshBtnHandler" text="Refresh" />
+                <Button fx:id="secondaryButton" onAction="#switchToPrimary" text="Logout" />
+            </children>
+        </HBox>
+
+        <!-- Admin and account actions -->
+        <HBox alignment="CENTER" spacing="15.0">
+            <children>
+                <Button fx:id="createUserBtn" mnemonicParsing="false" onAction="#createUser" text="Create User" />
+                <Button fx:id="promoteBtn" mnemonicParsing="false" onAction="#promoteSelectedUser" text="Promote to Admin" />
+                <Button fx:id="deleteUserBtn" mnemonicParsing="false" onAction="#deleteSelectedUser" text="Delete User" />
+                <!-- Available to both standard and admin users for updating their own account;
+                     admins can use it on any selected user. -->
+                <Button fx:id="updateUserBtn" mnemonicParsing="false" onAction="#updateSelectedUser" text="Update User Password" />
+            </children>
+        </HBox>
+    </children>
+    <padding>
+        <Insets bottom="20.0" left="25.0" right="25.0" top="15.0" />
+    </padding>
+</VBox>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.javafxapplication1.TerminalTabController">
+    <Label text="Supported: whoami, ls, mkdir, tree, ps, nano &lt;path&gt;" />
+    <TextArea fx:id="outputArea" editable="false" prefRowCount="20" VBox.vgrow="ALWAYS" />
+    <HBox alignment="CENTER_LEFT" spacing="5.0">
+        <!-- Escape $ because FXML treats $ as a resource key prefix -->
+        <Label text="\$ " />
+        <TextField fx:id="commandInput" onAction="#runCommand" prefWidth="400" promptText="Enter command" />
+        <Button mnemonicParsing="false" onAction="#runCommand" text="Run" />
+        <Button mnemonicParsing="false" onAction="#clearOutput" text="Clear" />
+    </HBox>
+    <padding><Insets bottom="5" left="5" right="5" top="5" /></padding>
+</VBox>
